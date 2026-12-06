@@ -77,6 +77,15 @@
   }
   .arrow { color: var(--muted); font-size: 20px; }
 
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; border: 1px solid #2c2c38; background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .section { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 14px 4px 2px; }
+  .section:first-child { margin-top: 0; }
   .empty { text-align: center; color: var(--muted); padding: 32px 12px; background: var(--card); border-radius: var(--radius); }
 
   footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: 12px; }
@@ -94,6 +103,8 @@
   </header>
 
   <input class="search" id="search" type="search" placeholder="Produkt aus dem Video suchen…" aria-label="Produkte durchsuchen">
+
+  <div class="chips" id="chips" role="toolbar" aria-label="Kategorien"></div>
 
   <ul id="list"></ul>
 
@@ -156,46 +167,82 @@
     return PARTNER_TAG ? base + "?tag=" + encodeURIComponent(PARTNER_TAG) : base;
   }
 
-  function render(filter = "") {
+  const CATEGORIES = ["Home & Küche", "Beauty", "DIY & Werkzeug"];
+  let activeCat = "Alle";
+  let query = "";
+
+  function productItem(p) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.className = "item";
+    a.href = amazonLink(p);
+    a.target = "_blank";
+    a.rel = "sponsored nofollow noopener";
+    a.innerHTML =
+      '<span class="emoji" aria-hidden="true"></span>' +
+      '<span class="info"><span class="title"></span><span class="desc"></span></span>' +
+      '<span class="arrow" aria-hidden="true">›</span>';
+    a.querySelector(".emoji").textContent = p.emoji || "🛍️";
+    a.querySelector(".title").textContent = p.title + "*";
+    if (p.isNew) {
+      const b = document.createElement("span");
+      b.className = "badge"; b.textContent = "NEU";
+      a.querySelector(".title").appendChild(b);
+    }
+    a.querySelector(".desc").textContent = activeCat === "Alle" && !query ? (p.note || "") : p.desc;
+    if (!a.querySelector(".desc").textContent) a.querySelector(".desc").remove();
+    li.appendChild(a);
+    return li;
+  }
+
+  function renderChips() {
+    const wrap = document.getElementById("chips");
+    wrap.innerHTML = "";
+    for (const c of ["Alle", ...CATEGORIES]) {
+      const n = c === "Alle" ? PRODUCTS.length : PRODUCTS.filter(p => p.desc === c).length;
+      if (c !== "Alle" && n === 0) continue;
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.type = "button";
+      b.textContent = c + " (" + n + ")";
+      b.setAttribute("aria-pressed", String(c === activeCat));
+      b.addEventListener("click", () => { activeCat = c; renderChips(); render(); });
+      wrap.appendChild(b);
+    }
+  }
+
+  function render() {
     const list = document.getElementById("list");
     list.innerHTML = "";
-    const q = filter.trim().toLowerCase();
-    const items = PRODUCTS.filter(p =>
-      !q || (p.title + " " + (p.desc || "")).toLowerCase().includes(q));
-
     if (PRODUCTS.length === 0) {
       list.innerHTML = '<li class="empty">Die ersten Fundstücke kommen bald 🔥</li>';
       return;
     }
+    const q = query.trim().toLowerCase();
+    const items = PRODUCTS.filter(p =>
+      (activeCat === "Alle" || p.desc === activeCat) &&
+      (!q || (p.title + " " + p.desc).toLowerCase().includes(q)));
     if (items.length === 0) {
       list.innerHTML = '<li class="empty">Nichts gefunden – versuch einen anderen Begriff.</li>';
       return;
     }
-    for (const p of items) {
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.className = "item";
-      a.href = amazonLink(p);
-      a.target = "_blank";
-      a.rel = "sponsored nofollow noopener";
-      a.innerHTML =
-        '<span class="emoji" aria-hidden="true"></span>' +
-        '<span class="info"><span class="title"></span><span class="desc"></span></span>' +
-        '<span class="arrow" aria-hidden="true">›</span>';
-      a.querySelector(".emoji").textContent = p.emoji || "🛍️";
-      a.querySelector(".title").textContent = p.title + "*";
-      if (p.isNew) {
-        const b = document.createElement("span");
-        b.className = "badge"; b.textContent = "NEU";
-        a.querySelector(".title").appendChild(b);
+    if (activeCat === "Alle" && !q) {
+      for (const c of CATEGORIES) {
+        const group = items.filter(p => p.desc === c);
+        if (!group.length) continue;
+        const h = document.createElement("li");
+        h.className = "section";
+        h.textContent = c;
+        list.appendChild(h);
+        group.forEach(p => list.appendChild(productItem(p)));
       }
-      a.querySelector(".desc").textContent = p.desc || "";
-      li.appendChild(a);
-      list.appendChild(li);
+    } else {
+      items.forEach(p => list.appendChild(productItem(p)));
     }
   }
 
-  document.getElementById("search").addEventListener("input", e => render(e.target.value));
+  document.getElementById("search").addEventListener("input", e => { query = e.target.value; render(); });
+  renderChips();
   render();
 </script>
 </body>
