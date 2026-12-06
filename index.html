@@ -47,6 +47,16 @@
     color: var(--muted); border: 1px solid #33333f; border-radius: 999px; padding: 4px 12px;
   }
 
+  .kit {
+    display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text);
+    margin-bottom: 18px; padding: 14px 16px; border-radius: var(--radius);
+    background: linear-gradient(120deg, rgba(255,61,127,.22), rgba(37,244,238,.14));
+    border: 1px solid rgba(255,61,127,.45);
+  }
+  .kit .ico { font-size: 28px; }
+  .kit .t { font-weight: 700; font-size: 15px; }
+  .kit .d { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .kit .go { margin-left: auto; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 8px 14px; white-space: nowrap; }
   .search {
     width: 100%; margin-bottom: 16px;
     background: var(--card); border: 1px solid #2c2c38; border-radius: 12px;
@@ -103,6 +113,12 @@
     <p class="tagline">Coole Sachen, die du nicht kanntest – alle Links aus meinen Videos.</p>
     <span class="ad-note">Werbung · Affiliate-Links</span>
   </header>
+
+  <a class="kit" href="https://muellergabe.gumroad.com/l/vwfghi" target="_blank" rel="noopener">
+    <span class="ico" aria-hidden="true">📘</span>
+    <span><span class="t" style="display:block">TikTok-Affiliate Starter-Kit</span><span class="d" style="display:block">So baust du dir so eine Seite selbst – Anleitung DE + EN</span></span>
+    <span class="go">14 € →</span>
+  </a>
 
   <input class="search" id="search" type="search" placeholder="Produkt aus dem Video suchen…" aria-label="Produkte durchsuchen">
 
