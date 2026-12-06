@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Finds – coole Sachen, die du nicht kanntest</title>
+<meta name="description" content="Coole Fundstücke aus meinen Videos – alle Links an einem Ort.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #0e0e12;
+    --card: #1a1a22;
+    --card-hover: #23232e;
+    --text: #f3f3f6;
+    --muted: #9a9aa8;
+    --accent: #ff3d7f;
+    --accent-2: #25f4ee;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 50% -200px, #2a1430 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px 32px;
+    line-height: 1.45;
+  }
+  main { width: 100%; max-width: 480px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .avatar {
+    width: 88px; height: 88px; border-radius: 50%;
+    margin: 0 auto 14px;
+    display: grid; place-items: center;
+    font-size: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 32px rgba(255, 61, 127, .25);
+  }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .tagline { color: var(--muted); margin-top: 6px; font-size: 15px; }
+  .ad-note {
+    display: inline-block; margin-top: 14px;
+    font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--muted); border: 1px solid #33333f; border-radius: 999px; padding: 4px 12px;
+  }
+
+  .search {
+    width: 100%; margin-bottom: 16px;
+    background: var(--card); border: 1px solid #2c2c38; border-radius: 12px;
+    color: var(--text); font-size: 15px; padding: 12px 14px; outline: none;
+  }
+  .search:focus { border-color: var(--accent); }
+
+  ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  a.item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border-radius: var(--radius);
+    padding: 14px 16px; text-decoration: none; color: inherit;
+    border: 1px solid transparent;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+  a.item:hover, a.item:focus-visible { background: var(--card-hover); border-color: #3a3a48; transform: translateY(-1px); }
+  .emoji {
+    flex: 0 0 48px; height: 48px; border-radius: 12px;
+    display: grid; place-items: center; font-size: 26px; background: #262631;
+  }
+  .info { flex: 1; min-width: 0; }
+  .title { font-weight: 600; font-size: 16px; }
+  .desc { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; color: #0e0e12;
+    background: var(--accent-2); border-radius: 6px; padding: 1px 6px; margin-left: 6px;
+    vertical-align: 2px;
+  }
+  .arrow { color: var(--muted); font-size: 20px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 32px 12px; background: var(--card); border-radius: var(--radius); }
+
+  footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: 12px; }
+  footer p + p { margin-top: 8px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="avatar" aria-hidden="true">👀</div>
+    <h1>My Finds</h1>
+    <p class="tagline">Coole Sachen, die du nicht kanntest – alle Links aus meinen Videos.</p>
+    <span class="ad-note">Werbung · Affiliate-Links</span>
+  </header>
+
+  <input class="search" id="search" type="search" placeholder="Produkt aus dem Video suchen…" aria-label="Produkte durchsuchen">
+
+  <ul id="list"></ul>
+
+  <footer>
+    <p>*Alle Links auf dieser Seite sind Affiliate-Links (Werbung). Wenn du darüber kaufst, bekomme ich eine kleine Provision – für dich ändert sich am Preis nichts.</p>
+    <p>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen.</p>
+    <!-- TODO: Impressum & Datenschutz verlinken, bevor die Seite live beworben wird -->
+  </footer>
+</main>
+
+<script>
+  // Partner-Tag aus PartnerNet (z. B. "deinname-21"). Wird automatisch an jeden Amazon-Link gehängt.
+  const PARTNER_TAG = "";
+
+  // Produkte: neueste zuerst. "asin" ist die 10-stellige Kennung aus der Amazon-URL (/dp/XXXXXXXXXX).
+  // Alternativ "url" für einen fertigen Link angeben.
+  const PRODUCTS = [
+    // { title: "Beispielprodukt", desc: "Aus Video #1", emoji: "🔦", asin: "B000000000", isNew: true },
+  ];
+
+  function amazonLink(p) {
+    if (p.url) return p.url;
+    const base = "https://www.amazon.de/dp/" + encodeURIComponent(p.asin);
+    return PARTNER_TAG ? base + "?tag=" + encodeURIComponent(PARTNER_TAG) : base;
+  }
+
+  function render(filter = "") {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    const q = filter.trim().toLowerCase();
+    const items = PRODUCTS.filter(p =>
+      !q || (p.title + " " + (p.desc || "")).toLowerCase().includes(q));
+
+    if (PRODUCTS.length === 0) {
+      list.innerHTML = '<li class="empty">Die ersten Fundstücke kommen bald 🔥</li>';
+      return;
+    }
+    if (items.length === 0) {
+      list.innerHTML = '<li class="empty">Nichts gefunden – versuch einen anderen Begriff.</li>';
+      return;
+    }
+    for (const p of items) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "item";
+      a.href = amazonLink(p);
+      a.target = "_blank";
+      a.rel = "sponsored nofollow noopener";
+      a.innerHTML =
+        '<span class="emoji" aria-hidden="true"></span>' +
+        '<span class="info"><span class="title"></span><span class="desc"></span></span>' +
+        '<span class="arrow" aria-hidden="true">›</span>';
+      a.querySelector(".emoji").textContent = p.emoji || "🛍️";
+      a.querySelector(".title").textContent = p.title + "*";
+      if (p.isNew) {
+        const b = document.createElement("span");
+        b.className = "badge"; b.textContent = "NEU";
+        a.querySelector(".title").appendChild(b);
+      }
+      a.querySelector(".desc").textContent = p.desc || "";
+      li.appendChild(a);
+      list.appendChild(li);
+    }
+  }
+
+  document.getElementById("search").addEventListener("input", e => render(e.target.value));
+  render();
+</script>
+</body>
+</html>
