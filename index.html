@@ -77,13 +77,15 @@
   }
   .arrow { color: var(--muted); font-size: 20px; }
 
-  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px; scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
   .chip {
-    flex: 0 0 auto; border: 1px solid #2c2c38; background: var(--card); color: var(--text);
-    border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid #2c2c38; background: var(--card); color: var(--text);
+    border-radius: 12px; padding: 11px 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
   }
+  .chip .count { color: var(--muted); font-weight: 500; margin-left: 4px; }
   .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip[aria-pressed="true"] .count { color: #55556a; }
   .section { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 14px 4px 2px; }
   .section:first-child { margin-top: 0; }
   .empty { text-align: center; color: var(--muted); padding: 32px 12px; background: var(--card); border-radius: var(--radius); }
@@ -204,7 +206,10 @@
       const b = document.createElement("button");
       b.className = "chip";
       b.type = "button";
-      b.textContent = c + " (" + n + ")";
+      b.textContent = c;
+      const cnt = document.createElement("span");
+      cnt.className = "count"; cnt.textContent = n;
+      b.appendChild(cnt);
       b.setAttribute("aria-pressed", String(c === activeCat));
       b.addEventListener("click", () => { activeCat = c; renderChips(); render(); });
       wrap.appendChild(b);
